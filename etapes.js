@@ -51,11 +51,11 @@ robot: [
   ],
   [ // 2. une LED
     OFF,
-    {t: 'Pose la mini breadboard à droite de l’Arduino. Les 5 trous d’une même colonne (a à e) sont reliés à l’intérieur : deux pattes dans la même colonne sont donc connectées.', add: ['bb']},
+    {t: 'Pose la mini breadboard à droite de l’Arduino. Les 5 trous d’une même colonne (a à e) sont reliés à l’intérieur, comme les prises d’une multiprise : deux pattes dans la même colonne sont donc connectées.', add: ['bb']},
     {t: 'Prends la LED rouge. Sa patte longue est le +. Plante la patte courte dans le trou d1 et la patte longue dans le trou d2.', add: ['ledR']},
     {t: 'Plie les pattes de la résistance 220 Ω et plante-la entre b2 et b6. Elle n’a pas de sens.', add: ['resR']},
     {t: 'Câble noir : de la broche GND de l’Arduino (rangée du haut) jusqu’au trou a1. La colonne 1 devient ta « colonne de masse ».', add: ['gnd1']},
-    {t: 'Câble orange : de la broche 9 jusqu’au trou a6. Le courant va maintenant de 9 → résistance → LED → masse.', add: ['w9']},
+    {t: 'Câble orange : de la broche 9 jusqu’au trou a6. Le circuit fait maintenant une boucle complète, comme un circuit de petit train : 9 → résistance → LED → masse.', add: ['w9']},
     UP()
   ],
   [ // 3. deux LEDs
@@ -143,6 +143,27 @@ coffre: [
   ]
 ]};
 
+// Une analogie par étape, pour se représenter ce qui se passe
+const ANALOGIES = {
+  robot: [
+    'L’Arduino est un cuisinier qui suit une recette à la lettre. L’IDE est le cahier où tu écris la recette, le câble USB le facteur qui la lui apporte. setup(), c’est préparer la cuisine une seule fois ; loop(), c’est refaire la recette encore et encore, sans jamais s’arrêter.',
+    'Imagine le courant comme de l’eau dans un tuyau. La broche 9 est le robinet, la résistance un tuyau plus étroit qui freine l’eau pour ne pas faire éclater la LED, et GND l’évacuation où l’eau repart. La LED est un clapet : l’eau ne passe que dans un sens. La breadboard, elle, est une rangée de multiprises : tout ce qui est branché dans une même colonne est relié.',
+    'C’est un feu de circulation à deux couleurs : chaque lampe a son propre interrupteur (sa broche), et le programme est l’agent qui décide laquelle allumer, et quand.',
+    'Le bouton est un pont-levis : relevé, le chemin est coupé ; baissé, la broche 2 rejoint la masse. INPUT_PULLUP est un ressort qui ramène la broche à HIGH tant que personne n’appuie. Et l’anti-rebond ? Quand tu lâches une balle, elle rebondit plusieurs fois avant de s’immobiliser : on attend 50 ms qu’elle soit posée avant de compter.',
+    'delay(), c’est mettre des pâtes sur le feu et fixer la casserole pendant 10 minutes sans bouger : impossible de répondre à la porte. millis(), c’est jeter un œil à l’horloge de la cuisine de temps en temps tout en faisant autre chose : tu restes disponible pour le bouton.',
+    'Un buzzer passif est une corde de guitare : il ne sonne que si on le fait vibrer. tone(BUZZER, 880, 300) pince la corde 880 fois par seconde pendant 300 millisecondes, ce qui donne un la aigu.',
+    'L’I2C est un talkie-walkie à deux fils : SDA transporte les paroles, SCL donne le rythme pour que chacun parle à son tour. 0x3C est le prénom de l’écran sur le canal : l’Arduino l’appelle par son nom avant de lui parler.',
+    'Le programme est un chef d’orchestre. À chaque tour de loop(), il pointe sa baguette très vite vers chaque musicien : le bouton, le minuteur, l’écran, les LEDs. Ça va si vite qu’on a l’impression qu’ils jouent tous en même temps.',
+    'Le boîtier est la carrosserie d’une voiture : le moteur (l’Arduino et son programme) ne change pas, la coque le protège et lui donne un visage. Les entretoises sont les pieds qui l’empêchent de toucher le sol, et les vis du fond les boulons des roues.'
+  ],
+  coffre: [
+    'Le coffre fonctionne comme une trousse en bois à couvercle coulissant : le couvercle glisse dans deux rails creusés dans les côtés et s’arrête contre le fond.',
+    'Un servo est un bras qui connaît sa position, comme toi quand on te dit « lève le bras à l’horizontale » : tu sais où aller sans regarder. On ne lui dit pas « tourne », on lui dit « va à 90° », et il y va tout seul.',
+    'Le bras du servo agit comme le verrou d’une porte de toilettes : couché, la porte s’ouvre ; levé dans la fente, il bloque le couvercle.',
+    'C’est une serrure à minuterie, comme celle d’un coffre de banque qui ne s’ouvre qu’à l’heure prévue. Mais nous avons gardé une clé d’urgence : un appui sur le bouton ouvre toujours le coffre.'
+  ]
+};
+
 // Récapitulatifs du câblage, trou par trou
 const RECAP = {
   robot: {
@@ -162,6 +183,7 @@ const RECAP = {
 for (const [k, list] of Object.entries(ACTIONS)) {
   NOTICES[k].steps.forEach((s, i) => {
     s.actions = list[i] || [];
+    s.analogie = ANALOGIES[k][i];
     if (RECAP[k][i]) {s.wire = RECAP[k][i]; s.wireHead = ['De', 'Vers']}
   });
 }
